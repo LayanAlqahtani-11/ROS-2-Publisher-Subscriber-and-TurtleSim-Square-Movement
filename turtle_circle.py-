@@ -1,0 +1,48 @@
+cat > turtle_circle.py <<'EOF'
+import rclpy
+from rclpy.node import Node
+from geometry_msgs.msg import Twist
+
+class TurtleSquare(Node):
+    def __init__(self):
+        super().__init__('turtle_square')
+        self.publisher = self.create_publisher(
+            Twist, '/turtle1/cmd_vel', 10
+        )
+        self.timer = self.create_timer(0.1, self.move_turtle)
+        self.step = 0
+        self.counter = 0
+        self.twist = Twist()
+
+    def move_turtle(self):
+        self.counter += 1
+        if self.step % 2 == 0:
+            self.twist.linear.x = 2.0
+            self.twist.angular.z = 0.0
+        else:
+            self.twist.linear.x = 0.0
+            self.twist.angular.z = 1.57
+
+        self.publisher.publish(self.twist)
+
+        if self.counter >= 20:
+            self.counter = 0
+            self.step += 1
+
+        if self.step >= 8:
+            self.twist.linear.x = 0.0
+            self.twist.angular.z = 0.0
+            self.publisher.publish(self.twist)
+            self.timer.cancel()
+            self.get_logger().info('Square completed!')
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = TurtleSquare()
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()
+EOF
